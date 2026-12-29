@@ -1,0 +1,34 @@
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--vf-space-4);
+  margin-bottom: var(--vf-space-5);
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--vf-text-muted);
+}
+
+.select,
+.input {
+  padding: 8px 10px;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-border-strong);
+  background: var(--vf-surface);
+  font-size: 13px;
+  color: var(--vf-text);
+}
+
+.chartBody {
+  padding: var(--vf-space-5);
+  height: 420px;
+}

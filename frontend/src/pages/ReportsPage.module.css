@@ -1,0 +1,44 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--vf-space-5);
+}
+
+.reportCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vf-space-3);
+}
+
+.reportTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.reportDesc {
+  font-size: 12.5px;
+  color: var(--vf-text-muted);
+  flex: 1;
+}
+
+.iconWrap {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--vf-radius-sm);
+  background: var(--vf-accent-soft);
+  color: var(--vf-accent-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.select {
+  padding: 7px 9px;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-border-strong);
+  background: var(--vf-surface);
+  font-size: 12.5px;
+}

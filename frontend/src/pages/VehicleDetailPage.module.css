@@ -1,0 +1,123 @@
+.header {
+  display: flex;
+  gap: var(--vf-space-5);
+  align-items: stretch;
+  margin-bottom: var(--vf-space-5);
+  flex-wrap: wrap;
+}
+
+.art {
+  width: 180px;
+  height: 110px;
+  flex-shrink: 0;
+  padding: var(--vf-space-3);
+}
+
+.headerBody {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.code {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sub {
+  font-size: 12.5px;
+  color: var(--vf-text-muted);
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--vf-space-5);
+  margin-bottom: var(--vf-space-5);
+}
+
+@media (max-width: 950px) {
+  .grid3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 10px;
+  column-gap: 10px;
+  padding: var(--vf-space-5);
+}
+
+.kv span:nth-child(odd) {
+  color: var(--vf-text-muted);
+  font-size: 12.5px;
+}
+.kv span:nth-child(even) {
+  font-weight: 600;
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--vf-space-5);
+  margin-bottom: var(--vf-space-5);
+}
+@media (max-width: 950px) {
+  .chartsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chartBody {
+  padding: var(--vf-space-4) var(--vf-space-5) var(--vf-space-2);
+  height: 220px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: var(--vf-space-4);
+  border-bottom: 1px solid var(--vf-border);
+}
+
+.tab {
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vf-text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tabActive {
+  color: var(--vf-accent-strong);
+  border-bottom-color: var(--vf-accent);
+}
+
+.listRow {
+  padding: 10px var(--vf-space-5);
+  border-bottom: 1px solid var(--vf-border);
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.listRow:last-child {
+  border-bottom: none;
+}

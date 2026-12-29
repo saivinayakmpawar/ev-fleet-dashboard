@@ -1,0 +1,204 @@
+// EV Fleet Telematics Dashboard - Prisma schema
+// Target: Neon PostgreSQL (serverless Postgres). Works against any Postgres 14+.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+
+enum VehicleCategory {
+  DELIVERY_VAN
+  CARGO_TRUCK
+  UTILITY_VEHICLE
+  CARGO_VEHICLE
+}
+
+enum OperatingStatus {
+  MOVING
+  STOPPED
+  CHARGING
+  FAULTED
+  UNKNOWN
+}
+
+enum AlertType {
+  LOW_BATTERY
+  HIGH_BATTERY_TEMP
+  HIGH_MOTOR_TEMP
+  VEHICLE_OFFLINE
+  ABNORMAL_TELEMETRY
+  DIAGNOSTIC_FAULT
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum AlertStatus {
+  ACTIVE
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum TripStatus {
+  IN_PROGRESS
+  COMPLETED
+  ESTIMATED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(VIEWER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  acknowledgedAlerts Alert[] @relation("AcknowledgedByUser")
+  resolvedAlerts     Alert[] @relation("ResolvedByUser")
+
+  @@map("users")
+}
+
+model Vehicle {
+  id            String          @id @default(uuid())
+  // Human-facing identifier used by the simulator and API payloads, e.g. "EV-01"
+  code          String          @unique
+  name          String
+  category      VehicleCategory @default(DELIVERY_VAN)
+  isSimulated   Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  latestTelemetry LatestTelemetry?
+  telemetryHistory TelemetryReading[]
+  alerts          Alert[]
+  trips           Trip[]
+
+  @@map("vehicles")
+}
+
+// One row per vehicle: the most recent known state. Kept separate from history
+// so dashboard reads are O(1) per vehicle rather than scanning the history table.
+model LatestTelemetry {
+  id               String          @id @default(uuid())
+  vehicleId        String          @unique
+  vehicle          Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  recordedAt       DateTime
+  receivedAt       DateTime        @default(now())
+
+  latitude         Float?
+  longitude        Float?
+  locationAt       DateTime?
+
+  socPercent       Float
+  batteryVoltage   Float?
+  batteryTempC     Float?
+  motorTempC       Float?
+  speedKph         Float
+  odometerKm       Float
+  chargingState    Boolean         @default(false)
+  faultCode        String?
+
+  operatingStatus  OperatingStatus @default(UNKNOWN)
+
+  updatedAt        DateTime        @updatedAt
+
+  @@map("latest_telemetry")
+}
+
+// Append-only history of every accepted telemetry reading.
+model TelemetryReading {
+  id             String   @id @default(uuid())
+  vehicleId      String
+  vehicle        Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  recordedAt     DateTime
+  receivedAt     DateTime @default(now())
+
+  latitude       Float?
+  longitude      Float?
+
+  socPercent     Float
+  batteryVoltage Float?
+  batteryTempC   Float?
+  motorTempC     Float?
+  speedKph       Float
+  odometerKm     Float
+  chargingState  Boolean  @default(false)
+  faultCode      String?
+
+  @@index([vehicleId, recordedAt])
+  @@map("telemetry_readings")
+}
+
+model Alert {
+  id             String        @id @default(uuid())
+  vehicleId      String
+  vehicle        Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  type           AlertType
+  severity       AlertSeverity
+  description    String
+  status         AlertStatus   @default(ACTIVE)
+
+  // The condition "key" (e.g. LOW_BATTERY) used to prevent duplicate active
+  // alerts for the same ongoing condition on the same vehicle.
+  conditionKey   String
+
+  createdAt      DateTime      @default(now())
+
+  acknowledgedAt DateTime?
+  acknowledgedBy String?
+  acknowledgedByUser User?     @relation("AcknowledgedByUser", fields: [acknowledgedBy], references: [id])
+
+  resolvedAt     DateTime?
+  resolvedBy     String?
+  resolvedByUser User?         @relation("ResolvedByUser", fields: [resolvedBy], references: [id])
+
+  @@index([vehicleId, status])
+  @@index([vehicleId, conditionKey, status])
+  @@map("alerts")
+}
+
+model Trip {
+  id           String     @id @default(uuid())
+  vehicleId    String
+  vehicle      Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  startedAt    DateTime
+  endedAt      DateTime?
+  status       TripStatus @default(IN_PROGRESS)
+
+  startLat     Float?
+  startLon     Float?
+  endLat       Float?
+  endLon       Float?
+
+  startOdometerKm Float?
+  endOdometerKm   Float?
+
+  // Estimated from GPS telemetry; null until there is enough data to compute it.
+  distanceKm   Float?
+  durationSec  Int?
+  isEstimated  Boolean    @default(true)
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([vehicleId, startedAt])
+  @@map("trips")
+}
