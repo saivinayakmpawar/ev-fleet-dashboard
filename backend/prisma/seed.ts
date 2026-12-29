@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Seeds the database with demo vehicles and login users.
  *
  * Talks to Postgres directly through `pg`.
@@ -20,8 +20,8 @@ const VEHICLES: { code: string; name: string; category: VehicleCategory }[] = [
 ];
 
 const USERS = [
-  { email: "admin@fleetdemo.local", password: "Admin123!", name: "Fleet Administrator", role: Role.ADMIN },
-  { email: "viewer@fleetdemo.local", password: "Viewer123!", name: "Fleet Engineer", role: Role.VIEWER },
+  { email: "admin@fleetdemo.local", password: process.env.ADMIN_PASSWORD ?? "Admin123!", name: "Fleet Administrator", role: Role.ADMIN },
+  { email: "viewer@fleetdemo.local", password: process.env.VIEWER_PASSWORD ?? "Viewer123!", name: "Fleet Engineer", role: Role.VIEWER },
 ];
 
 async function main() {
@@ -61,3 +61,4 @@ main()
   .finally(async () => {
     await pool.end();
   });
+
